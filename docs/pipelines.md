@@ -211,11 +211,11 @@ Maintains the Pixel 5 (`192.168.4.15:8022`) host, encompassing both Android user
    * Upgrades `/opt/esphome` via pip.
    * Upgrades `/opt/hermes-agent` via pip.
    * Upgrades `/opt/faster-whisper` via pip (safeguarding the `av>=13,<16` constraint).
-   * Restarts supervised services (`hermes-dashboard`, `faster-whisper`) with `sv force-restart`.
+   * Restarts supervised services (`faster-whisper`, `glances`, `esphome-builder`) with `sv force-restart`.
 4. **Verification (`tags: [verify]`)**:
    * Prints `esphome` and `hermes` CLI versions.
    * Queries `faster-whisper` `/health` endpoint (`:8081`).
-   * Queries `hermes-dashboard` HTTP status (`:9119`).
+   * Queries `esphome-builder` port (`:6055`) and `glances` API (`:61208`).
    * Reports status of all supervised services (`sv status`).
 
 

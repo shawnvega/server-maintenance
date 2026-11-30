@@ -60,11 +60,6 @@ proot-distro login debian -- bash -c "
 
 # 4. Service Restarts
 log "Step 4: Restarting supervised services..."
-if [ -d "$SVDIR/hermes-dashboard" ]; then
-  echo "Restarting hermes-dashboard..."
-  sv force-restart hermes-dashboard || sv restart hermes-dashboard || true
-fi
-
 if [ -d "$SVDIR/faster-whisper" ]; then
   echo "Restarting faster-whisper..."
   sv force-restart faster-whisper || sv restart faster-whisper || true
@@ -106,9 +101,6 @@ fi
 
 echo -e "\n--- faster-whisper Health ---"
 curl -fsS http://127.0.0.1:8081/health && echo " [OK]" || echo " [FAIL]"
-
-echo -e "\n--- hermes-dashboard Status ---"
-curl -s -o /dev/null -w "Dashboard HTTP Code: %{http_code}\n" http://127.0.0.1:9119/ || echo " [FAIL]"
 
 echo -e "\n--- esphome-builder Port 6055 Check ---"
 nc -z 127.0.0.1 6055 && echo "Port 6055 listening [OK]" || echo "Port 6055 unreachable [FAIL]"
