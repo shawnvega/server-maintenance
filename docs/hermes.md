@@ -118,7 +118,7 @@ To enable Hermes to clone, push, create PRs, or interact with GitHub repositorie
   ```bash
   ./run.sh hermes-pat --logout
   ```
-Credentials persist across container recreations in `/home/shawn/docker/hermes/data/.config/gh/` and `/home/shawn/docker/hermes/data/.gitconfig`.
+Credentials persist across container recreations in `/home/shawn/docker/hermes/data/.config/gh/` and `/home/shawn/docker/hermes/data/.gitconfig`. Symlinks in `/home/shawn/docker/hermes/data/home/` (`.config/gh` and `.gitconfig`) ensure sandboxed agent subprocesses (`HOME=/opt/data/home` under `home_mode: auto`) inherit these credentials.
 
 
 ---

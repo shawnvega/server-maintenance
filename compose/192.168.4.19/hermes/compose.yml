@@ -37,10 +37,13 @@ services:
       - TERMINAL_MAX_FOREGROUND_TIMEOUT=${TERMINAL_MAX_FOREGROUND_TIMEOUT:-1800}
       - GITHUB_TOKEN=${GITHUB_TOKEN:-}
       - GH_TOKEN=${GH_TOKEN:-${GITHUB_TOKEN:-}}
+      - ANDROID_HOME=/opt/android-sdk
+      - ANDROID_SDK_ROOT=/opt/android-sdk
     volumes:
       - /home/shawn/docker/hermes/data:/opt/data
       - /home/shawn/docker/hermes/data/.gemini:/home/hermes/.gemini
       - /home/shawn/docker:/home/shawn/docker
+      - /home/shawn/docker/android-sdk:/opt/android-sdk
       - /var/run/docker.sock:/var/run/docker.sock
       - /usr/libexec/docker/cli-plugins:/usr/libexec/docker/cli-plugins:ro
       - /etc/localtime:/etc/localtime:ro

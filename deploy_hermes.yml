@@ -18,8 +18,24 @@
         group: shawn
         mode: "0700"
 
+    - name: Ensure persistent Android SDK directory exists outside hermes data backups
+      ansible.builtin.file:
+        path: /home/shawn/docker/android-sdk
+        state: directory
+        owner: shawn
+        group: shawn
+        mode: "0755"
+
     - name: Deploy and restart Hermes stack
       ansible.builtin.include_tasks: tasks/restart_docker_stack.yml
+
+    - name: Accept Android SDK licenses and install base SDK (API 35)
+      ansible.builtin.shell:
+        cmd: |
+          yes | docker exec -i -u hermes hermes-gateway /usr/local/bin/sdkmanager --licenses >/dev/null || true
+          docker exec -u hermes hermes-gateway /usr/local/bin/sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      args:
+        creates: /home/shawn/docker/android-sdk/platforms/android-35
 
     - name: Ensure rtk-rewrite plugin is installed and enabled for default profile
       ansible.builtin.command:

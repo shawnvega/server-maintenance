@@ -93,8 +93,13 @@ has_cmd() {
 # --- Status Only Mode ---
 if [[ "${CHECK_STATUS_ONLY}" == true ]]; then
   echo "Checking GitHub authentication status for Hermes on ${TARGET_HOST} (${CONTAINER})..."
+  echo "1. Interactive user environment (HOME=/opt/data):"
   ssh "${SSH_USER}@${TARGET_HOST}" \
     "docker exec -u hermes ${CONTAINER} gh auth status" || true
+  echo ""
+  echo "2. Sandboxed agent subprocess environment (HOME=/opt/data/home):"
+  ssh "${SSH_USER}@${TARGET_HOST}" \
+    "docker exec -u hermes ${CONTAINER} bash -c 'HOME=/opt/data/home gh auth status'" || true
   exit 0
 fi
 
@@ -194,7 +199,7 @@ ssh "${SSH_USER}@${TARGET_HOST}" \
 ssh "${SSH_USER}@${TARGET_HOST}" \
   "docker exec -u hermes ${CONTAINER} gh auth setup-git"
 
-# 4. Configure git identity if not already configured
+# 4. Configure git identity and sandbox home symlinks
 ssh "${SSH_USER}@${TARGET_HOST}" "
   docker exec -u hermes ${CONTAINER} bash -c '
     if [ -z \"\$(git config --global user.name)\" ]; then
@@ -203,6 +208,9 @@ ssh "${SSH_USER}@${TARGET_HOST}" "
     if [ -z \"\$(git config --global user.email)\" ]; then
       git config --global user.email \"${GIT_EMAIL}\"
     fi
+    mkdir -p /opt/data/home/.config
+    ln -sfn /opt/data/.config/gh /opt/data/home/.config/gh
+    ln -sfn /opt/data/.gitconfig /opt/data/home/.gitconfig
   '
 "
 

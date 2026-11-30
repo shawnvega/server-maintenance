@@ -532,4 +532,28 @@ This reference details specific failure modes, symptoms, root causes, and fixes 
   2. Set `litellm_settings.drop_params: true` so LiteLLM strips any parameter rejected by an upstream provider instead of failing with HTTP 400.
   3. Configure `router_settings.fallbacks` with a multi-tier fallback cascade (e.g. `openrouter-free: ["coding-26b", "google/gemma-4-26b-a4b-it", "google/gemma-4-31b-it"]`) so `429` rate limits or upstream errors fail over through local Mac GPU (`coding-26b`), paid cloud Gemma 26B, and finally universal cloud backup Gemma 31B. All local Mac routes also define paid cloud models as their fallback when the host Mac is offline or sleeping.
 
+---
+
+### 24. GitHub CLI (`gh`) Authenticated in Interactive Shell but Failing in Agent Subprocesses
+* **The Symptom**:
+  `docker exec -u hermes hermes-gateway gh auth status` shows logged in with a valid GitHub PAT at `/opt/data/.config/gh/hosts.yml`. However, when an AI agent runs `gh pr create` or `gh auth status` during a task, it reports `You are not logged into any GitHub hosts` or claims it cannot use GitHub.
+* **Root Cause**:
+  1. For interactive shells, the `hermes` user has `HOME=/opt/data` (`/etc/passwd`), so `gh` reads credentials from `/opt/data/.config/gh/hosts.yml` and `.gitconfig` from `/opt/data/.gitconfig`.
+  2. For automated agent tools and subprocesses (`terminal` or `execute_code`), Hermes container isolation (`home_mode: auto`) explicitly sets `HOME=/opt/data/home`.
+  3. If `/opt/data/home/.config/gh` and `/opt/data/home/.gitconfig` do not exist or are not symlinked, `gh` running under agent turns looks in `/opt/data/home/` and fails to find any credentials.
+* **The Fix**:
+  Symlink the configuration files from `/opt/data` into `/opt/data/home`:
+  ```bash
+  ssh shawn@192.168.4.19 "docker exec -u hermes hermes-gateway bash -c '
+    mkdir -p /opt/data/home/.config
+    ln -sfn /opt/data/.config/gh /opt/data/home/.config/gh
+    ln -sfn /opt/data/.gitconfig /opt/data/home/.gitconfig
+  '"
+  ```
+  Verify both environments:
+  ```bash
+  ./run.sh hermes-pat --status
+  ```
+
+
 

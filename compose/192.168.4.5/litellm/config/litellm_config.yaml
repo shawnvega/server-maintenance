@@ -202,6 +202,17 @@ model_list:
     model_info:
       mode: audio_transcription
 
+  # =========================================================================
+  # 5. Backup STT Route (faster-whisper on Pixel 5 Termux)
+  # =========================================================================
+  - model_name: whisper-pixel5
+    litellm_params:
+      model: openai/base.en
+      api_base: http://192.168.4.15:8081/v1
+      api_key: "none"
+    model_info:
+      mode: audio_transcription
+
   # -------------------------------------------------------------------------
   # Fallback Models: When ready, uncomment and supply API key in docker-compose.yml
   # -------------------------------------------------------------------------
@@ -217,6 +228,7 @@ model_list:
 
 litellm_settings:
   drop_params: true
+  request_timeout: 1200
   model_alias:
     default: "openrouter-free"
 
@@ -239,6 +251,9 @@ router_settings:
     - coding-31b: ["google/gemma-4-31b-it"]
     - gemma4:31b-mlx-code: ["google/gemma-4-31b-it"]
     - ollama/gemma4:31b-mlx-code: ["google/gemma-4-31b-it"]
+    # STT: Mac MLX Whisper -> Pixel 5 faster-whisper
+    - whisper: ["whisper-pixel5"]
+    - whisper-1: ["whisper-pixel5"]
   allowed_fails: 1
   cooldown_time: 60
 

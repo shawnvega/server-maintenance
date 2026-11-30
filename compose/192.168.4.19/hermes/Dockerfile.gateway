@@ -29,9 +29,23 @@ RUN curl -fsSL "https://github.com/JetBrains/kotlin/releases/download/v${KOTLIN_
     && chmod -R go+rx /opt/kotlinc \
     && rm -f /tmp/kotlinc.zip
 
-# 4. Set Java environment variables and safe default Gradle memory limits
+# 4. Set Java and Android SDK environment variables and safe default Gradle memory limits
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 \
-    GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=\"-Xmx2048m -XX:MaxMetaspaceSize=384m\""
+    ANDROID_HOME=/opt/android-sdk \
+    ANDROID_SDK_ROOT=/opt/android-sdk \
+    GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=\"-Xmx2048m -XX:MaxMetaspaceSize=384m\"" \
+    PATH="/opt/android-sdk/platform-tools:/opt/android-cmdline-tools/latest/bin:${PATH}"
+
+# 4b. Install Android SDK Command-line Tools outside /opt/android-sdk so the persistent volume mount doesn't shadow it
+ARG ANDROID_CMDLINE_TOOLS_URL=https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip
+RUN curl -fsSL "${ANDROID_CMDLINE_TOOLS_URL}" -o /tmp/cmdline-tools.zip \
+    && mkdir -p /opt/android-cmdline-tools \
+    && unzip -q /tmp/cmdline-tools.zip -d /opt/android-cmdline-tools \
+    && mv /opt/android-cmdline-tools/cmdline-tools /opt/android-cmdline-tools/latest \
+    && chmod -R go+rx /opt/android-cmdline-tools \
+    && printf '#!/bin/sh\nexec /opt/android-cmdline-tools/latest/bin/sdkmanager --sdk_root="${ANDROID_HOME:-/opt/android-sdk}" "$@"\n' > /usr/local/bin/sdkmanager \
+    && chmod 0755 /usr/local/bin/sdkmanager \
+    && rm -f /tmp/cmdline-tools.zip
 
 # 5. Pre-configure system-wide SSH client defaults for cluster nodes
 RUN mkdir -p /etc/ssh/ssh_config.d && \
