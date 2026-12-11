@@ -100,13 +100,13 @@ else
 fi
 
 echo -e "\n--- faster-whisper Health ---"
-curl -fsS http://127.0.0.1:8081/health && echo " [OK]" || echo " [FAIL]"
+curl -fsS --connect-timeout 3 --max-time 10 http://127.0.0.1:8081/health && echo " [OK]" || echo " [FAIL]"
 
 echo -e "\n--- esphome-builder Port 6055 Check ---"
-nc -z 127.0.0.1 6055 && echo "Port 6055 listening [OK]" || echo "Port 6055 unreachable [FAIL]"
+nc -z -w 3 127.0.0.1 6055 && echo "Port 6055 listening [OK]" || echo "Port 6055 unreachable [FAIL]"
 
 echo -e "\n--- Glances Web/API Check ---"
-curl -fsS -o /dev/null http://127.0.0.1:61208/api/4/cpu && echo "Glances API v4 (:61208) [OK]" || echo "Glances API v4 (:61208) [FAIL]"
+curl -fsS --connect-timeout 3 --max-time 10 -o /dev/null http://127.0.0.1:61208/api/4/cpu && echo "Glances API v4 (:61208) [OK]" || echo "Glances API v4 (:61208) [FAIL]"
 
 echo -e "\n--- Termux Services Status ---"
 sv status "$SVDIR"/*
