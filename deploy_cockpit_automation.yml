@@ -50,6 +50,12 @@
         schedule: "*-*-* 04:00:00"
         has_timer: true
 
+      - name: ansible-upgrade-termux
+        description: "Ansible Pixel 5 Termux & PRoot Upgrade"
+        command: "/home/shawn/server-maintenance/run.sh upgrade-termux"
+        schedule: "*-*-* 04:30:00"
+        has_timer: true
+
   tasks:
     - name: Ensure remote Ansible tmp directory is owned by SSH user
       ansible.builtin.file:

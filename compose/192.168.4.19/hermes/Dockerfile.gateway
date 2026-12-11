@@ -34,7 +34,7 @@ ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 \
     ANDROID_HOME=/opt/android-sdk \
     ANDROID_SDK_ROOT=/opt/android-sdk \
     GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=\"-Xmx2048m -XX:MaxMetaspaceSize=384m\"" \
-    PATH="/opt/android-sdk/platform-tools:/opt/android-cmdline-tools/latest/bin:${PATH}"
+    PATH="/usr/local/bin:/opt/android-sdk/platform-tools:/opt/android-cmdline-tools/latest/bin:${PATH}"
 
 # 4b. Install Android SDK Command-line Tools outside /opt/android-sdk so the persistent volume mount doesn't shadow it
 ARG ANDROID_CMDLINE_TOOLS_URL=https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip
