@@ -9,7 +9,7 @@ This repository manages automation and configuration for self-hosted home server
 | `192.168.4.4` | `shawn` | Debian (Pi OS) | `rpi-clone` (`/dev/mmcblk0`) | Read/Write | OpenMediaVault (`:80`/`:443`), `glances`, `immich`, `jellyfin`, `syncthing` |
 | `192.168.4.5` | `shawn` | Debian (Pi OS) | `rpi-clone` (`/dev/mmcblk0`) | Read/Write | Cockpit (`:9090`), `glances`, `homepage` (`:3001` & `:80`), `immich-ml`, `litellm` (`:4000`), native Caddy, Cockpit systemd automation timers |
 | `192.168.4.18` | `shawn` | Debian / Ubuntu | Btrfs RAID 1 (`/var`) | Read/Write (`/` on eMMC, `/var` on Btrfs RAID 1) | `glances`, persistent VLC stream (`snap` vlc) |
-| `192.168.4.19` | `shawn` | Fedora (`dnf`) | Dual-tier (Local HDD + Pi 5) | Read/Write | Cockpit (`:9090`), `glances0`, `hermes` (gateway `:9119`, API server `:8642`, optional desktop `:6081`), host `wayvnc`/`noVNC` (`:5900`/`:6080`) |
+| `192.168.4.19` | `shawn` | Fedora (`dnf`) | Dual-tier (Local HDD + Pi 5) | Read/Write | Cockpit (`:9090`), `glances0`, `hermes` (gateway `:9119`, API server `:8642`, optional desktop `:6081`), `esphome` (`:6052`/`:6055`), host `wayvnc`/`noVNC` (`:5900`/`:6080`) |
 | `192.168.4.11` | `shawn` | Debian (Pi OS) | None | **Read-Only (OverlayFS & Boot Protection)** | `pi2beink`, `glances` (`:61208`) |
 | `192.168.4.66` | `root` | Arch Linux ARM | None | **Read-Only (Native ext4/vfat ro)** | PiKVM (`kvmd`) |
 | `192.168.4.15` | `u0_a287` | Android (Termux / PRoot Debian) | None | Read/Write | `faster-whisper` (`:8081`), `glances` (`:61208`), `esphome` / `esphome-builder` (`:6055`), Termux OpenSSH (`:8022`) |
@@ -77,6 +77,7 @@ Deep architectural and operational documentation is organized in `docs/`. **Read
 | [`openclaw-setup`](.agents/skills/openclaw-setup/SKILL.md) | OpenClaw UTM VMs (`.64.6`, `.64.9`), host Mac Ollama & PF firewall | `references/config-and-context.md`, `references/troubleshooting.md`, `references/whisper-cpp.md` |
 | [`mlx-whisper`](.agents/skills/mlx-whisper/SKILL.md) | Apple Silicon MLX Whisper STT daemon (`.8:8080`) & LiteLLM audio routes | — |
 | [`termux-hermes`](.agents/skills/termux-hermes/SKILL.md) | Pixel 5 Termux `proot-distro` Hermes & `faster-whisper` (`.55`) | — |
+| [`esphome-setup`](.agents/skills/esphome-setup/SKILL.md) | ESPHome Dashboard (`:6052`) & Remote Build Server (`:6055`) on `.19` | — |
 
 ---
 
@@ -113,6 +114,7 @@ Deep architectural and operational documentation is organized in `docs/`. **Read
 # Service Maintenance
 ./run.sh homepage                      # Deploy & update Homepage dashboard (.5)
 ./run.sh hermes                        # Deploy & update Hermes Agent stack (.19)
+./run.sh esphome                       # Deploy & update ESPHome Dashboard (.19)
 ./run.sh litellm                       # Deploy & update LiteLLM AI Gateway (.5)
 ./run.sh caddy                           # Validate & reload native Caddy reverse proxy
 ./run.sh cleanup -K                      # Vacuum journals, clean package caches, prune docker

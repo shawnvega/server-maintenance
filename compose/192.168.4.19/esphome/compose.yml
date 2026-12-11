@@ -1,0 +1,14 @@
+services:
+  esphome:
+    image: ghcr.io/esphome/esphome:latest
+    container_name: esphome
+    restart: unless-stopped
+    network_mode: host
+    cpus: 2.0
+    mem_limit: 2048m
+    mem_reservation: 256m
+    environment:
+      - TZ=America/Los_Angeles
+    volumes:
+      - /home/shawn/docker/esphome/config:/config
+      - /etc/localtime:/etc/localtime:ro

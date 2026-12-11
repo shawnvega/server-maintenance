@@ -1,0 +1,37 @@
+---
+- name: Deploy ESPHome Dashboard to Fedora Workstation
+  hosts: 192.168.4.19
+  gather_facts: true
+  vars:
+    stack_item: "docker/esphome"
+    esphome_port: 6052
+    esphome_remote_build_port: 6055
+    esphome_lan_cidr: "192.168.4.0/24"
+  tasks:
+    - name: Ensure persistent ESPHome config directory exists
+      ansible.builtin.file:
+        path: /home/shawn/docker/esphome/config
+        state: directory
+        owner: shawn
+        group: shawn
+        mode: "0755"
+
+    - name: Allow ESPHome Dashboard ({{ esphome_port }}/tcp) and Remote Build ({{ esphome_remote_build_port }}/tcp) from LAN in firewalld
+      become: true
+      ansible.posix.firewalld:
+        rich_rule: "rule family='ipv4' source address='{{ esphome_lan_cidr }}' port port='{{ item }}' protocol='tcp' accept"
+        permanent: true
+        immediate: true
+        state: enabled
+      loop:
+        - "{{ esphome_port }}"
+        - "{{ esphome_remote_build_port }}"
+
+    - name: Deploy and restart ESPHome stack
+      ansible.builtin.include_tasks: tasks/restart_docker_stack.yml
+
+    - name: Wait for ESPHome Dashboard to listen on port {{ esphome_port }}
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: "{{ esphome_port }}"
+        timeout: 60
