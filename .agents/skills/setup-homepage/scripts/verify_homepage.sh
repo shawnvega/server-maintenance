@@ -43,7 +43,7 @@ else
 fi
 
 echo "=== 3. Checking Glances API Endpoints across Nodes ==="
-for IP in "192.168.4.5" "192.168.4.4" "192.168.4.19" "192.168.4.18" "192.168.4.11"; do
+for IP in "192.168.4.5" "192.168.4.4" "192.168.4.19" "192.168.4.18" "192.168.4.11" "192.168.4.12"; do
   GLANCES_CODE=$(curl -s -o /dev/null -w "%{http_code}" -m 3 "http://${IP}:61208/api/4/quicklook" || echo "000")
   if [[ "${GLANCES_CODE}" == "200" ]]; then
     log_pass "Glances v4 API responsive on ${IP}:61208"

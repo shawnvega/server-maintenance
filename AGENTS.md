@@ -11,6 +11,7 @@ This repository manages automation and configuration for self-hosted home server
 | `192.168.4.18` | `shawn` | Debian / Ubuntu | Btrfs RAID 1 (`/var`) | Read/Write (`/` on eMMC, `/var` on Btrfs RAID 1) | `glances`, persistent VLC stream (`snap` vlc) |
 | `192.168.4.19` | `shawn` | Fedora (`dnf`) | Dual-tier (Local HDD + Pi 5) | Read/Write | Cockpit (`:9090`), `glances0`, `hermes` (gateway `:9119`, API server `:8642`, optional desktop `:6081`), `esphome` (`:6052`/`:6055`), host `wayvnc`/`noVNC` (`:5900`/`:6080`) |
 | `192.168.4.11` | `shawn` | Debian (Pi OS) | None | **Read-Only (OverlayFS & Boot Protection)** | `pi2beink`, `glances` (`:61208`) |
+| `192.168.4.12` | `shawn` | Debian 13 (amd64) | None | Read/Write | `glances` (`:61208`, `/opt/glances` venv) |
 | `192.168.4.66` | `root` | Arch Linux ARM | None | **Read-Only (Native ext4/vfat ro)** | PiKVM (`kvmd`) |
 | `192.168.4.15` | `u0_a287` | Android (Termux / PRoot Debian) | None | Read/Write | `faster-whisper` (`:8081`), `glances` (`:61208`), `esphome` / `esphome-builder` (`:6055`), Termux OpenSSH (`:8022`) |
 | `192.168.64.6` | `shawn` | Debian 13 (UTM VM) | None | Read/Write | `openclaw` (Gateway backed by Mac host Ollama) |

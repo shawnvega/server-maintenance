@@ -52,7 +52,7 @@ proot-distro login debian -- bash -c "
 
   echo '--> Upgrading Glances...'
   if [ -d /opt/glances ]; then
-    /opt/glances/bin/pip install -U 'glances[web]'
+    /opt/glances/bin/pip install -U 'glances[web]<5'
   else
     echo '/opt/glances does not exist, skipping'
   fi

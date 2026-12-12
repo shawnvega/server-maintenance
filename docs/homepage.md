@@ -82,7 +82,14 @@ ssh shawn@192.168.4.5 'docker logs -f homepage --tail 50'
 * **Root Cause**: Frigate 0.14+ deprecates unauthenticated port 5000 ingress. The host container compose maps host port `8971` with HTTPS TLS (`0.0.0.0:8971->8971/tcp`), leaving internal port `5000` unexposed.
 * **Fix**: Configure `href: https://192.168.4.19:8971` and `ping: 192.168.4.19` in `services.yaml`.
 
-### 6. Container Failed to Start: `RWLayer of container ... is unexpectedly nil`
+### 6. Glances v4 API Pinning (`4.5.10-full` / `<5`)
+* **Symptom**: Glances widgets on Homepage fail with HTTP 404 after a container or pip upgrade pulls Glances 5.0.0.
+* **Root Cause**: Glances 5.0.0 removed `/api/4/` endpoints in favor of `/api/5/`, whereas Homepage's built-in `type: glances` widget only supports `version: 3` and `version: 4`.
+* **Fix / Policy**:
+  * **Docker hosts** (`.4`, `.5`, `.18`, `.19`): Pin `image: nicolargo/glances:4.5.10-full` instead of `latest`.
+  * **Python venv hosts** (`.12` `/opt/glances` systemd service, `.15` Termux `scripts/termux_upgrade_host.sh`): Pin `'glances[web]<5'` (e.g., `4.5.10`). *(Note: On Debian 13, the `glances` apt package strips `static/public` (`+dfsg`), so `.12` runs `glances[web]<5` from `/opt/glances` via a `glances.service` systemd drop-in.)*
+
+### 7. Container Failed to Start: `RWLayer of container ... is unexpectedly nil`
 * **Symptom**: Starting or restarting an existing Docker container fails with `Error response from daemon: RWLayer of container ... is unexpectedly nil`.
 * **Root Cause**: Occurs when Docker daemon restarts, root or storage paths migrate, or overlay2/btrfs mount graph driver cache desynchronizes from container metadata.
 * **Fix**: Force recreate the container stack cleanly:

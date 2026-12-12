@@ -119,6 +119,15 @@
           url: http://192.168.4.18:61208
           version: 4
           metric: cpu
+    - Glances MacBook Pro:
+        icon: glances.png
+        href: http://192.168.4.12:61208
+        description: MacBook Pro System Metrics (Debian)
+        widget:
+          type: glances
+          url: http://192.168.4.12:61208
+          version: 4
+          metric: cpu
     - Glances Plant Monitor:
         icon: glances.png
         href: http://192.168.4.11:61208
