@@ -15,8 +15,7 @@ Host `192.168.4.5` runs Caddy natively as a systemd service (`caddy.service`), p
   |---|---|---|
   | `http://192.168.4.5` | `http://127.0.0.1:3001` | Homepage homelab dashboard |
   | `immich.vvvega.com` | `http://192.168.4.4:2283` | Immich photo & video server |
-  | `hermes.vvvega.com` | `http://192.168.4.19:9120` | Hermes Desktop Webapp & WebSocket (restricted to Tailscale `100.64.0.0/10` & LAN `192.168.4.0/24`; public IPs receive `403`) |
-  | `hermestui.vvvega.com` | `http://192.168.4.19:9119` | Hermes Gateway Dashboard & TUI (restricted to Tailscale `100.64.0.0/10` & LAN `192.168.4.0/24`; public IPs receive `403`) |
+  | `hermes.vvvega.com` | `http://192.168.4.12:9120` | Hermes Desktop Webapp & WebSocket (restricted to Tailscale `100.64.0.0/10` & LAN `192.168.4.0/24`; public IPs receive `403`) |
   | `www.vvvega.com` | `503 Service Unavailable` | Static decommission response (WordPress removed) |
 * **Validation, Cloudflare DNS-01 & Zero-Downtime Reload**:
   1. Loads `vault_cloudflare_api_token` from `vars/vault.yml` and writes it to `/etc/caddy/caddy.env` (`0640` `root:caddy`), loaded via `/etc/systemd/system/caddy.service.d/cloudflare.conf`.
@@ -49,7 +48,7 @@ Host `192.168.4.5` runs automated Ansible maintenance schedules natively via sys
 | Service / Timer Unit | Action / Playbook | Default Schedule | Description |
 |---|---|---|---|
 | `ansible-backup-data.timer` | `./run.sh backup-data` | Daily `02:00` | Syncs Immich database, photos, and shares from Host 4 to Host 5. |
-| `ansible-backup-hermes.timer` | `./run.sh backup-hermes` | Daily `02:30` | Syncs Hermes agent snapshot from Host 19 to Host 5. |
+| `ansible-backup-hermes.timer` | `./run.sh backup-hermes` | Daily `02:30` | Syncs Hermes agent snapshot from Host 12 to Host 5. |
 | `ansible-upgrade-all.timer` | `./run.sh upgrade-all` | Daily `04:00` | Nightly full concurrent cluster upgrade (also triggerable on-demand). |
 | `ansible-check-btrfs.timer` | `./run.sh check-btrfs` | Daily `06:00` | Audits Btrfs pools across `.4`, `.5`, `.18`, `.19` for errors. |
 | `ansible-backup-rpi.timer` | `./run.sh backup` | Sunday `03:00` | Runs `rpi-clone` bootable SD card mirror backups. |
@@ -202,10 +201,10 @@ Best for quick scripts, queries, or automations from the repository directory wi
 
 ```bash
 # List Hermes profiles inside hermes-gateway
-./run.sh raw 'docker exec -u hermes hermes-gateway /opt/hermes/.venv/bin/hermes profile list' --limit 192.168.4.19
+./run.sh raw 'docker exec -u hermes hermes-gateway /opt/hermes/.venv/bin/hermes profile list' --limit 192.168.4.12
 
 # Inspect model configuration
-./run.sh raw 'docker exec hermes-gateway /opt/hermes/.venv/bin/hermes config get model' --limit 192.168.4.19
+./run.sh raw 'docker exec hermes-gateway /opt/hermes/.venv/bin/hermes config get model' --limit 192.168.4.12
 
 # Check Immich PostgreSQL database readiness
 ./run.sh raw 'docker exec immich_postgres pg_isready -U postgres' --limit 192.168.4.4
@@ -216,7 +215,7 @@ Convenient from any terminal on your local Mac:
 
 ```bash
 # Rename a Hermes profile
-ssh shawn@192.168.4.19 'docker exec -u hermes hermes-gateway /opt/hermes/.venv/bin/hermes profile rename <old-name> <new-name>'
+ssh shawn@192.168.4.12 'docker exec -u hermes hermes-gateway /opt/hermes/.venv/bin/hermes profile rename <old-name> <new-name>'
 
 # Query active PostgreSQL connections in Immich
 ssh shawn@192.168.4.4 'docker exec -u postgres immich_postgres psql -c "SELECT count(*) FROM pg_stat_activity;"'
@@ -227,7 +226,7 @@ When you need an interactive terminal session, pipe navigation, or a bash prompt
 
 ```bash
 # Drop into an interactive bash prompt inside hermes-gateway as user hermes
-ssh -t shawn@192.168.4.19 'docker exec -it -u hermes hermes-gateway bash'
+ssh -t shawn@192.168.4.12 'docker exec -it -u hermes hermes-gateway bash'
 
 # Drop into a PostgreSQL prompt inside immich_postgres
 ssh -t shawn@192.168.4.4 'docker exec -it -u postgres immich_postgres psql -U postgres -d immich'

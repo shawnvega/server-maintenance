@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 #
-# hermes_shell.sh - Open an interactive terminal inside the Hermes Docker container on 192.168.4.19.
+# hermes_shell.sh - Open an interactive terminal inside the Hermes Docker container on 192.168.4.12.
 #
 
 set -euo pipefail
 
-HOST="${HERMES_HOST:-192.168.4.19}"
+HOST="${HERMES_HOST:-192.168.4.12}"
 SSH_USER="${HERMES_SSH_USER:-shawn}"
 CONTAINER="${HERMES_CONTAINER:-hermes-gateway}"
 CONTAINER_USER="${HERMES_CONTAINER_USER:-hermes}"

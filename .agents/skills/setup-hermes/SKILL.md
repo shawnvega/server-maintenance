@@ -2,13 +2,13 @@
 name: setup-hermes
 description: >-
   Use this skill when provisioning, configuring, troubleshooting, or upgrading the Hermes
-  desktop agent container on Fedora (192.168.4.19), connecting it to LiteLLM on the host Mac,
+  desktop agent container on Debian (192.168.4.12), connecting it to LiteLLM on Pi 5,
   or managing custom Docker build stacks in Ansible.
 ---
 
 # Hermes Desktop Setup & Management
 
-This skill guides the provisioning, lifecycle management, verification, and troubleshooting of the **Hermes Desktop Agent** on `192.168.4.19` connected to **LiteLLM / Ollama** running on the host Mac (`192.168.4.8`).
+This skill guides the provisioning, lifecycle management, verification, and troubleshooting of the **Hermes Desktop Agent** on `192.168.4.12` connected to **LiteLLM / Ollama** running on Pi 5 (`192.168.4.5`) and the host Mac (`192.168.4.8`).
 
 For in-depth troubleshooting of specific errors or deep architectural background, refer to:
 * **[references/gotchas.md](references/gotchas.md)**: 16 battle-tested gotchas, symptoms, root causes, and fixes.

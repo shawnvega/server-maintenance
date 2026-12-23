@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
 # verify_hermes.sh - Comprehensive health and end-to-end connectivity verification
-# for the Hermes Desktop & Gateway stack on Fedora (192.168.4.19).
+# for the Hermes Desktop & Gateway stack on Debian (192.168.4.12).
 #
 
 set -uo pipefail
 
-TARGET_HOST="${TARGET_HOST:-192.168.4.19}"
+TARGET_HOST="${TARGET_HOST:-192.168.4.12}"
 SSH_USER="${SSH_USER:-shawn}"
 MAC_IP="${MAC_IP:-192.168.4.8}"
 LITELLM_IP="${LITELLM_IP:-192.168.4.5}"
@@ -22,7 +22,7 @@ usage() {
 Usage: $0 [options]
 
 Options:
-  --host <ip>          Target host running Hermes (default: 192.168.4.19)
+  --host <ip>          Target host running Hermes (default: 192.168.4.12)
   --user <user>        SSH user on target host (default: shawn)
   --litellm-ip <ip>    Host running LiteLLM proxy (default: 192.168.4.5)
   --mac-ip <ip>        Host Mac running inference backends (default: 192.168.4.8)
@@ -311,7 +311,7 @@ fi
 # 12. GitHub CLI (gh) Availability
 info "12. Checking GitHub CLI (gh) Availability..."
 GATEWAY_GH=$(ssh -o BatchMode=yes "${SSH_USER}@${TARGET_HOST}" '
-  docker exec -u hermes hermes-gateway which gh 2>/dev/null || echo "NOT_FOUND"
+  docker exec -u hermes hermes-gateway sh -c "command -v gh || test -x /opt/data/.local/bin/gh && echo /opt/data/.local/bin/gh" 2>/dev/null || echo "NOT_FOUND"
 ' 2>/dev/null)
 if [[ "${GATEWAY_GH}" != "NOT_FOUND" ]] && [[ -n "${GATEWAY_GH}" ]]; then
   pass "GitHub CLI (gh) available in hermes-gateway (${GATEWAY_GH})"
@@ -327,7 +327,7 @@ if [[ "${DESKTOP_GH}" != "NOT_FOUND" ]] && [[ -n "${DESKTOP_GH}" ]]; then
   pass "GitHub CLI (gh) available in hermes-desktop (${DESKTOP_GH})"
 else
   warn "GitHub CLI (gh) not found in hermes-desktop" \
-       "Rebuild hermes-desktop with: ./run.sh upgrade --tags docker --limit 192.168.4.19"
+       "Rebuild hermes-desktop with: ./run.sh upgrade --tags docker --limit 192.168.4.12"
 fi
 
 # 13. Java / Kotlin / Gradle Toolchain Availability

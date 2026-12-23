@@ -47,13 +47,13 @@
         container: litellm
     - Hermes Desktop:
         icon: hermes.png
-        href: http://192.168.4.19:9120/
-        description: Optional Agent Sandbox Desktop (Fedora)
-        ping: 192.168.4.19
+        href: http://192.168.4.12:9120/
+        description: Optional Agent Sandbox Desktop (Debian)
+        ping: 192.168.4.12
     - Hermes Gateway:
         icon: hermes.png
-        href: http://192.168.4.19:9119
-        description: Agent Gateway API (Fedora)
+        href: http://192.168.4.12:9119
+        description: Agent Gateway API (Debian)
     - Hermes (HTTPS):
         icon: hermes.png
         href: https://hermes.vvvega.com/

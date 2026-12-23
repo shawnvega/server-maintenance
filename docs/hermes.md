@@ -1,21 +1,21 @@
 # Hermes Agent Stack: Architecture, Configuration & Recovery
 
-This document details the architecture, operational workflows, and troubleshooting runbooks for the **Hermes Desktop Agent** on `192.168.4.19` connected to **LiteLLM / Ollama** on `192.168.4.5` and the local MLX Whisper transcription daemon.
+This document details the architecture, operational workflows, and troubleshooting runbooks for the **Hermes Desktop Agent** on `192.168.4.12` connected to **LiteLLM / Ollama** on `192.168.4.5` and the local MLX Whisper transcription daemon.
 
 ---
 
 ## 1. Architecture & Dual-Container Stack
 
-Host `192.168.4.19` (Fedora Linux 43 x86_64, Btrfs root) runs a dual-container architecture in `compose/192.168.4.19/hermes/`:
+Host `192.168.4.12` (Debian 13 amd64, Intel Core i7-7700HQ 8C, 15 GiB RAM, `/srv/ssd` 466 GB Btrfs SSD) runs a dual-container architecture in `compose/192.168.4.12/hermes/`:
 
 | Container | Port | Role & Image | Resource Allocation |
 |---|---|---|---|
-| **`hermes-gateway`** | `9119` (HTTP/WS)<br>`8642` (OpenAI API) | Agent runtime, CLI, tool execution engine, web dashboard, OpenAI API server (`hermes-gateway:custom`) | `cpus: 2.5`, `mem_limit: 6144m`, `mem_reservation: 1024m` |
-| **`hermes-desktop`** | `6081` (HTTP/VNC, `desktop` profile) | Optional unprivileged sandbox for browser/UI automation (`hermes-desktop:minimal`): `Xvfb` (:1, 1280x800), `openbox`, `chromium` (`--no-sandbox`), `noVNC` | `cpus: 1.0`, `mem_limit: 1536m`, `mem_reservation: 512m` |
+| **`hermes-gateway`** | `9119` (HTTP/WS)<br>`9120` (Webapp)<br>`8642` (OpenAI API) | Agent runtime, CLI, tool execution engine, web dashboard, OpenAI API server (`hermes-gateway:custom`) | `cpus: 6.0`, `mem_limit: 10240m`, `mem_reservation: 2048m` |
+| **`hermes-desktop`** | `6081` (HTTP/VNC, `desktop` profile) | Optional unprivileged sandbox for browser/UI automation (`hermes-desktop:minimal`): `Xvfb` (:1, 1280x800), `openbox`, `chromium` (`--no-sandbox`), `noVNC` | `cpus: 2.0`, `mem_limit: 2048m`, `mem_reservation: 512m` |
 
-* **Host Headroom**: Container resource limits preserve ~3GB RAM for the Fedora host and desktop services.
-* **Android / Gradle Build Defaults**: `Dockerfile.gateway` pre-installs OpenJDK 21, Gradle 8.12.1, and Kotlin 2.1.10 with `GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=\"-Xmx2048m -XX:MaxMetaspaceSize=384m\""` to keep Android builds comfortably within the `5120m` container limit.
-* **Shared Storage**: Host directory `/home/shawn/docker/hermes/data` is mounted to `/opt/data` in `hermes-gateway` and `/home/hermes/workspace` in `hermes-desktop`.
+* **Host Headroom**: Container resource limits preserve ~5 GiB RAM and 2 cores for the Debian host and desktop sandbox.
+* **Android / Gradle Build Defaults**: `Dockerfile.gateway` pre-installs OpenJDK 21, Gradle 8.12.1, and Kotlin 2.1.10 with `GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=\"-Xmx2048m -XX:MaxMetaspaceSize=384m\""` to keep Android builds well within container limits.
+* **Shared Storage**: Host directory `/srv/ssd/docker/hermes/data` (symlinked at `/home/shawn/docker/hermes/data`) is mounted to `/opt/data` in `hermes-gateway` and `/home/hermes/workspace` in `hermes-desktop`.
 
 ---
 
@@ -158,7 +158,7 @@ Credentials persist across container recreations in `/home/shawn/docker/hermes/d
 * **Symptom**: Microphone button is disabled or fails to capture audio in the browser.
 * **Root Cause**: Browsers block `getUserMedia` on plain HTTP origins (`http://192.168.4.19:9119`).
 * **Resolution**:
-  1. Access the dashboard over HTTPS at `https://hermestui.vvvega.com/` (or in Chrome/Edge, navigate to `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, enable the flag, add `http://192.168.4.19:9119`, and restart the browser).
+  1. Access the Hermes Desktop Webapp over HTTPS at `https://hermes.vvvega.com/` (or in Chrome/Edge for direct HTTP access, navigate to `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, enable the flag, add `http://192.168.4.19:9119`, and restart the browser).
   2. Ensure local MLX Whisper is provisioned with `./run.sh setup-whisper`.
 
 ### 5. Automated Health Verification
@@ -174,11 +174,11 @@ Verifies gateway bootstrap grant, LiteLLM model listing, test inference completi
 
 | Client / Interface | URL / Endpoint | Credentials | Role |
 |---|---|---|---|
-| **Hermes OpenAI API** | `http://192.168.4.19:8642/v1` | Bearer token (`API_SERVER_KEY`) | OpenAI-compatible endpoint serving `/v1/models` and `/v1/chat/completions` |
-| **Hermes Desktop Webapp** | `https://hermes.vvvega.com/`<br>`http://192.168.4.19:9120/` | User: `admin` / Pass: `hermesadmin` | Full Desktop workspace in a browser (proxied via Caddy on `.5`, restricted to Tailscale & LAN) |
-| **Hermes Gateway Dashboard** | `https://hermestui.vvvega.com/`<br>`http://192.168.4.19:9119/` | User: `admin` / Pass: `hermesadmin` | Native web dashboard, session viewer, and tool trace (proxied via Caddy on `.5`, restricted to Tailscale & LAN) |
-| **Hermes Virtual Desktop** | `http://192.168.4.19:6081/` | None (sandboxed, `desktop` profile) | noVNC graphical browser/desktop environment |
-| **macOS Native App** | `/Applications/Hermes.app` | Gateway URL: `http://192.168.4.19:9119` | Remote gateway client |
+| **Hermes OpenAI API** | `http://192.168.4.12:8642/v1` | Bearer token (`API_SERVER_KEY`) | OpenAI-compatible endpoint serving `/v1/models` and `/v1/chat/completions` |
+| **Hermes Desktop Webapp** | `https://hermes.vvvega.com/`<br>`http://192.168.4.12:9120/` | User: `admin` / Pass: `hermesadmin` | Full Desktop workspace in a browser (proxied via Caddy on `.5`, restricted to Tailscale & LAN) |
+| **Hermes Gateway Dashboard** | `http://192.168.4.12:9119/` | User: `admin` / Pass: `hermesadmin` | Native web dashboard, session viewer, and tool trace |
+| **Hermes Virtual Desktop** | `http://192.168.4.12:6081/` | None (sandboxed, `desktop` profile) | noVNC graphical browser/desktop environment |
+| **macOS Native App** | `/Applications/Hermes.app` | Gateway URL: `http://192.168.4.12:9119` | Remote gateway client |
 
 ---
 

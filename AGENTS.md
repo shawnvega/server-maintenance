@@ -9,9 +9,9 @@ This repository manages automation and configuration for self-hosted home server
 | `192.168.4.4` | `shawn` | Debian (Pi OS) | `rpi-clone` (`/dev/mmcblk0`) | Read/Write | OpenMediaVault (`:80`/`:443`), `glances`, `immich`, `jellyfin`, `syncthing` |
 | `192.168.4.5` | `shawn` | Debian (Pi OS) | `rpi-clone` (`/dev/mmcblk0`) | Read/Write | Cockpit (`:9090`), `glances`, `homepage` (`:3001` & `:80`), `immich-ml`, `litellm` (`:4000`), native Caddy, Cockpit systemd automation timers |
 | `192.168.4.18` | `shawn` | Debian / Ubuntu | Btrfs RAID 1 (`/var`) | Read/Write (`/` on eMMC, `/var` on Btrfs RAID 1) | `glances`, persistent VLC stream (`snap` vlc) |
-| `192.168.4.19` | `shawn` | Fedora (`dnf`) | Dual-tier (Local HDD + Pi 5) | Read/Write | Cockpit (`:9090`), `glances0`, `hermes` (gateway `:9119`, API server `:8642`, optional desktop `:6081`), `esphome` (`:6052`/`:6055`), host `wayvnc`/`noVNC` (`:5900`/`:6080`) |
+| `192.168.4.19` | `shawn` | Fedora (`dnf`) | Dual-tier (Local HDD + Pi 5) | Read/Write | Cockpit (`:9090`), `glances0`, `esphome` (`:6052`/`:6055`), host `wayvnc`/`noVNC` (`:5900`/`:6080`) |
 | `192.168.4.11` | `shawn` | Debian (Pi OS) | None | **Read-Only (OverlayFS & Boot Protection)** | `pi2beink`, `glances` (`:61208`) |
-| `192.168.4.12` | `shawn` | Debian 13 (amd64) | None | Read/Write | `glances` (`:61208`, `/opt/glances` venv) |
+| `192.168.4.12` | `shawn` | Debian 13 (amd64) | Pi 5 mirror (`hermes`) | Read/Write (`/srv/ssd` Btrfs) | `glances` (`:61208`, `/opt/glances` venv), `hermes` (gateway `:9119`, webapp `:9120`, API `:8642`, optional desktop `:6081`) |
 | `192.168.4.66` | `root` | Arch Linux ARM | None | **Read-Only (Native ext4/vfat ro)** | PiKVM (`kvmd`) |
 | `192.168.4.15` | `u0_a287` | Android (Termux / PRoot Debian) | None | Read/Write | `faster-whisper` (`:8081`), `glances` (`:61208`), `esphome` / `esphome-builder` (`:6055`), Termux OpenSSH (`:8022`) |
 | `192.168.64.6` | `shawn` | Debian 13 (UTM VM) | None | Read/Write | `openclaw` (Gateway backed by Mac host Ollama) |
@@ -42,8 +42,8 @@ This repository isolates Ansible and its dependencies in a project-local virtual
 6. **Cockpit Systemd Automation (`192.168.4.5`)**:
    * Scheduled tasks (`ansible-backup-data`, `ansible-backup-hermes`, `ansible-upgrade-all` nightly at 04:00, `ansible-check-btrfs`, `ansible-cleanup`, `ansible-backup-rpi`, `ansible-scrub-btrfs`) run as native systemd timers on Host 5 and are monitored via Cockpit (:9090).
    * Deploy or update them anytime using `./run.sh deploy-automation`. On-demand master upgrades can also be started directly in Cockpit via `ansible-upgrade-all.service`.
-7. **Hermes Workspace Permissions (`192.168.4.19`)**:
-   * Host data directory `/home/shawn/docker/hermes/data` must strictly be mode `0755` (`go-w`) and owned by UID 1000 (`shawn`). Never set `0777` (world-writable), which fails Hermes internal security gates (`unsafe_control_permissions`) and traps the chat TUI in an endless 30s reconnect loop.
+7. **Hermes Workspace Permissions (`192.168.4.12`)**:
+   * Host data directory `/srv/ssd/docker/hermes/data` (symlinked at `/home/shawn/docker/hermes/data`) must strictly be mode `0755` (`go-w`) and owned by UID 1000 (`shawn`). Never set `0777` (world-writable), which fails Hermes internal security gates (`unsafe_control_permissions`) and traps the chat TUI in an endless 30s reconnect loop.
 8. **Ansible `remote_tmp` & Privilege Scoping**:
    * Because `inventory.ini` sets `ansible_remote_tmp=/tmp/.ansible` and `ansible.cfg` enables `pipelining = True`, never set `become: true` at the play level when using file-transfer modules (`copy`, `template`). Create `/tmp/.ansible` (`0700`) as the SSH user first, and scope `become: true` strictly to individual root tasks so `/tmp/.ansible` is never left `root`-owned (`0700`), which blocks SFTP staging.
 9. **Android & Termux Host Invariants (`192.168.4.15`)**:
@@ -73,7 +73,7 @@ Deep architectural and operational documentation is organized in `docs/`. **Read
 | Skill | Scope | References / Scripts |
 |---|---|---|
 | [`server-management`](.agents/skills/server-management/SKILL.md) | Ansible upgrades, `rpi-clone`, Btrfs scrubs, RO Pi / PiKVM, Cockpit automation | Links to `docs/` |
-| [`setup-hermes`](.agents/skills/setup-hermes/SKILL.md) | Hermes Gateway & Desktop (`.19`), LiteLLM (`.5`) | `references/gotchas.md`, `references/ecosystem-research.md`, `scripts/verify_hermes.sh` |
+| [`setup-hermes`](.agents/skills/setup-hermes/SKILL.md) | Hermes Gateway & Desktop (`.12`), LiteLLM (`.5`) | `references/gotchas.md`, `references/ecosystem-research.md`, `scripts/verify_hermes.sh` |
 | [`setup-homepage`](.agents/skills/setup-homepage/SKILL.md) | Homepage dashboard & Caddy reverse proxy (`.5`) | `references/gotchas.md`, `scripts/verify_homepage.sh` |
 | [`openclaw-setup`](.agents/skills/openclaw-setup/SKILL.md) | OpenClaw UTM VMs (`.64.6`, `.64.9`), host Mac Ollama & PF firewall | `references/config-and-context.md`, `references/troubleshooting.md`, `references/whisper-cpp.md` |
 | [`mlx-whisper`](.agents/skills/mlx-whisper/SKILL.md) | Apple Silicon MLX Whisper STT daemon (`.8:8080`) & LiteLLM audio routes | — |
@@ -114,7 +114,7 @@ Deep architectural and operational documentation is organized in `docs/`. **Read
 
 # Service Maintenance
 ./run.sh homepage                      # Deploy & update Homepage dashboard (.5)
-./run.sh hermes                        # Deploy & update Hermes Agent stack (.19)
+./run.sh hermes                        # Deploy & update Hermes Agent stack (.12)
 ./run.sh esphome                       # Deploy & update ESPHome Dashboard (.19)
 ./run.sh litellm                       # Deploy & update LiteLLM AI Gateway (.5)
 ./run.sh caddy                           # Validate & reload native Caddy reverse proxy
@@ -132,6 +132,6 @@ Deep architectural and operational documentation is organized in `docs/`. **Read
 # Ad-hoc Shell & Container Commands
 ./run.sh raw 'uptime'
 ./run.sh raw 'df -h'
-.venv/bin/ansible 192.168.4.19 -m command -a 'docker exec -u hermes hermes-gateway /opt/hermes/.venv/bin/hermes profile list'
-ssh -t shawn@192.168.4.19 'docker exec -it -u hermes hermes-gateway bash'
+.venv/bin/ansible 192.168.4.12 -m command -a 'docker exec -u hermes hermes-gateway /opt/hermes/.venv/bin/hermes profile list'
+ssh -t shawn@192.168.4.12 'docker exec -it -u hermes hermes-gateway bash'
 ```

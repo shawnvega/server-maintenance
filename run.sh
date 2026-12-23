@@ -12,7 +12,7 @@ usage() {
   echo "  ping                 Test SSH connectivity to all servers"
   echo "  backup               Run backup (rpi-clone) on configured servers"
   echo "  backup-data          Run data and Immich sync from 192.168.4.4 to Pi 5"
-  echo "  backup-hermes        Run Hermes agent snapshot and sync (192.168.4.19 -> Pi 5)"
+  echo "  backup-hermes        Run Hermes agent snapshot and sync (192.168.4.12 -> Pi 5)"
   echo "  upgrade              Run full upgrade pipeline on standard servers"
   echo "  upgrade-ro           Run upgrade on read-only Pi (192.168.4.11 OverlayFS cycle)"
   echo "  upgrade-pikvm        Run upgrade on PiKVM (192.168.4.66 pikvm-update & RO restore)"
@@ -26,7 +26,7 @@ usage() {
   echo "  restart-vlc          Restart persistent VLC video stream (192.168.4.18)"
   echo "  homepage             Deploy and update Homepage dashboard on Pi 5 (192.168.4.5)"
   echo "  open-webui           Deploy and update Open-WebUI on Fedora (192.168.4.19)"
-  echo "  hermes               Deploy and update Hermes agent stack on Fedora (192.168.4.19)"
+  echo "  hermes               Deploy and update Hermes agent stack on Debian (192.168.4.12)"
   echo "  esphome              Deploy and update ESPHome Dashboard on Fedora (192.168.4.19)"
   echo "  litellm              Deploy and update LiteLLM AI gateway on Pi 5 (192.168.4.5)"
   echo "  caddy                Deploy and validate Caddy reverse proxy on Pi 5 (192.168.4.5)"
@@ -38,10 +38,11 @@ usage() {
   echo "  setup-vnc            Install & configure Wayland VNC (wayvnc) & 1500x1000 scaling (192.168.4.19)"
   echo "  setup-tailscale      Configure Tailscale remote access & firewalld trust (192.168.4.19)"
   echo "  setup-ftp            Install & configure native vsftpd FTP server for tinyCam (192.168.4.19)"
+  echo "  setup-shell          Install bash-completion & configure ~/.inputrc history search (standard servers)"
   echo "  setup-whisper        Install & configure local Apple Silicon MLX Whisper & LiteLLM"
   echo "  test-hermes          Verify Hermes Gateway, Desktop, TUI grant & LiteLLM connectivity"
-  echo "  hermes-shell         Open an interactive terminal inside Hermes container (192.168.4.19)"
-  echo "  hermes-pat           Configure GitHub PAT and git credentials for Hermes (192.168.4.19)"
+  echo "  hermes-shell         Open an interactive terminal inside Hermes container (192.168.4.12)"
+  echo "  hermes-pat           Configure GitHub PAT and git credentials for Hermes (192.168.4.12)"
   echo "  change-password      Change login password on all servers and PiKVM admin"
   echo "  playbook <file.yml>  Run a custom playbook"
   echo "  raw <command>        Run an ad-hoc shell command on all servers"
@@ -50,7 +51,7 @@ usage() {
   echo "  $0 ping"
   echo "  $0 backup -K                       # Run block backup (rpi-clone) only"
   echo "  $0 backup-data -K                  # Run data and Immich backup (192.168.4.4 -> Pi 5)"
-  echo "  $0 backup-hermes                   # Run Hermes agent backup (192.168.4.19 -> Pi 5)"
+  echo "  $0 backup-hermes                   # Run Hermes agent backup (192.168.4.12 -> Pi 5)"
   echo "  $0 cleanup -K                      # Clean disk space across standard servers"
   echo "  $0 cleanup --limit 192.168.4.18 -K # Clean disk space on specific host"
   echo "  $0 check-btrfs                     # Check Btrfs health across all Btrfs servers (.4, .5, .18, .19)"
@@ -228,6 +229,9 @@ case "${CMD}" in
     ;;
   setup-ftp|ftp)
     exec "${ANSIBLE_PLAYBOOK[@]}" "${SCRIPT_DIR}/setup_ftp.yml" "$@"
+    ;;
+  setup-shell|shell)
+    exec "${ANSIBLE_PLAYBOOK[@]}" "${SCRIPT_DIR}/setup_shell.yml" "$@"
     ;;
   setup-whisper|install-whisper)
     exec "${SCRIPT_DIR}/scripts/setup_mlx_whisper.sh" "$@"

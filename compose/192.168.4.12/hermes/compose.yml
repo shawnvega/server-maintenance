@@ -9,9 +9,9 @@ services:
     restart: unless-stopped
     command: ["gateway", "run"]
     shm_size: "1gb"
-    mem_limit: 6144m
-    mem_reservation: 1024m
-    cpus: 2.5
+    mem_limit: 10240m
+    mem_reservation: 2048m
+    cpus: 6.0
     ports:
       - "9119:9119"
       - "9120:9120"
@@ -48,7 +48,7 @@ services:
       - /usr/libexec/docker/cli-plugins:/usr/libexec/docker/cli-plugins:ro
       - /etc/localtime:/etc/localtime:ro
     group_add:
-      - "977"
+      - "989"
     networks:
       - hermes-net
 
@@ -62,9 +62,9 @@ services:
     profiles: ["desktop"]
     restart: unless-stopped
     shm_size: "1gb"
-    mem_limit: 1536m
+    mem_limit: 2048m
     mem_reservation: 512m
-    cpus: 1.0
+    cpus: 2.0
     security_opt:
       - no-new-privileges:true
     ports:
@@ -83,7 +83,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - /etc/localtime:/etc/localtime:ro
     group_add:
-      - "977"
+      - "989"
     networks:
       - hermes-net
 

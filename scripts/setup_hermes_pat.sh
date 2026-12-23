@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # setup_hermes_pat.sh - Configure and verify GitHub Personal Access Token (PAT)
-# for Hermes Agent on Fedora (192.168.4.19).
+# for Hermes Agent on Debian (192.168.4.12).
 #
 # Supports both Fine-grained PATs (recommended) and Classic PATs.
 # Configures persistent gh credentials, git credential helper, and container environment.
@@ -9,7 +9,7 @@
 
 set -euo pipefail
 
-TARGET_HOST="${HERMES_HOST:-192.168.4.19}"
+TARGET_HOST="${HERMES_HOST:-192.168.4.12}"
 SSH_USER="${HERMES_SSH_USER:-shawn}"
 CONTAINER="${HERMES_CONTAINER:-hermes-gateway}"
 TOKEN="${GITHUB_PAT:-${GITHUB_TOKEN:-}}"

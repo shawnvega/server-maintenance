@@ -163,18 +163,18 @@
     - { src: "id_ed25519_hermes.pub", dest: "id_ed25519.pub" }
   when: (stack_item | basename) == 'hermes'
 
-- name: "Ensure SSH host symlinks exist for user on 192.168.4.19"
+- name: "Ensure SSH host symlinks exist for user on Hermes host"
   tags: [docker]
   ansible.builtin.file:
     src: "{{ item.src }}"
     dest: "{{ ansible_facts['user_dir'] }}/.ssh/{{ item.dest }}"
     state: link
   loop:
-    - { src: "{{ ansible_facts['user_dir'] }}/docker/hermes/data/.ssh/id_ed25519_hermes", dest: "id_ed25519" }
-    - { src: "{{ ansible_facts['user_dir'] }}/docker/hermes/data/.ssh/id_ed25519_hermes.pub", dest: "id_ed25519.pub" }
+    - { src: "{{ ansible_facts['user_dir'] }}/docker/hermes/data/.ssh/id_ed25519_hermes", dest: "id_ed25519_hermes" }
+    - { src: "{{ ansible_facts['user_dir'] }}/docker/hermes/data/.ssh/id_ed25519_hermes.pub", dest: "id_ed25519_hermes.pub" }
   when: (stack_item | basename) == 'hermes'
 
-- name: "Ensure ~/.ssh/config exists on host 192.168.4.19"
+- name: "Ensure ~/.ssh/config exists on Hermes host"
   tags: [docker]
   ansible.builtin.copy:
     content: |

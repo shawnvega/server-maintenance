@@ -1,6 +1,6 @@
 ---
-- name: Deploy Hermes Agent to Fedora Workstation
-  hosts: 192.168.4.19
+- name: Deploy Hermes Agent to Debian Server (192.168.4.12)
+  hosts: 192.168.4.12
   gather_facts: true
   vars:
     stack_item: "docker/hermes"
