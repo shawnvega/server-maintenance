@@ -203,8 +203,16 @@ model_list:
       mode: audio_transcription
 
   # =========================================================================
-  # 5. Backup STT Route (faster-whisper on Pixel 5 Termux)
+  # 5. Backup STT Routes (Fedora faster-whisper .19 & Pixel 5 Termux .15)
   # =========================================================================
+  - model_name: whisper-19
+    litellm_params:
+      model: openai/small
+      api_base: http://192.168.4.19:8081/v1
+      api_key: "none"
+    model_info:
+      mode: audio_transcription
+
   - model_name: whisper-pixel5
     litellm_params:
       model: openai/base.en
@@ -251,9 +259,9 @@ router_settings:
     - coding-31b: ["google/gemma-4-31b-it"]
     - gemma4:31b-mlx-code: ["google/gemma-4-31b-it"]
     - ollama/gemma4:31b-mlx-code: ["google/gemma-4-31b-it"]
-    # STT: Mac MLX Whisper -> Pixel 5 faster-whisper
-    - whisper: ["whisper-pixel5"]
-    - whisper-1: ["whisper-pixel5"]
+    # STT: Mac MLX Whisper -> Fedora Whisper (.19) -> Pixel 5 faster-whisper
+    - whisper: ["whisper-19", "whisper-pixel5"]
+    - whisper-1: ["whisper-19", "whisper-pixel5"]
   allowed_fails: 1
   cooldown_time: 60
 

@@ -28,6 +28,7 @@ usage() {
   echo "  open-webui           Deploy and update Open-WebUI on Fedora (192.168.4.19)"
   echo "  hermes               Deploy and update Hermes agent stack on Debian (192.168.4.12)"
   echo "  esphome              Deploy and update ESPHome Dashboard on Fedora (192.168.4.19)"
+  echo "  whisper-19           Deploy and update Faster-Whisper STT on Fedora (192.168.4.19)"
   echo "  litellm              Deploy and update LiteLLM AI gateway on Pi 5 (192.168.4.5)"
   echo "  caddy                Deploy and validate Caddy reverse proxy on Pi 5 (192.168.4.5)"
   echo "  shutdown-php         Decommission and shut down WordPress & PHP workloads"
@@ -199,6 +200,9 @@ case "${CMD}" in
     ;;
   esphome)
     exec "${ANSIBLE_PLAYBOOK[@]}" "${SCRIPT_DIR}/deploy_esphome.yml" "$@"
+    ;;
+  whisper-19)
+    exec "${ANSIBLE_PLAYBOOK[@]}" "${SCRIPT_DIR}/deploy_whisper_19.yml" "$@"
     ;;
   litellm)
     exec "${ANSIBLE_PLAYBOOK[@]}" "${SCRIPT_DIR}/deploy_litellm.yml" "$@"

@@ -1,0 +1,42 @@
+---
+- name: Deploy Faster-Whisper STT Server to Fedora Workstation
+  hosts: 192.168.4.19
+  gather_facts: true
+  vars:
+    stack_item: "docker/whisper"
+    whisper_port: 8081
+    whisper_lan_cidr: "192.168.4.0/24"
+  tasks:
+    - name: Ensure persistent Whisper model cache directory exists
+      ansible.builtin.file:
+        path: /home/shawn/docker/whisper/models
+        state: directory
+        owner: shawn
+        group: shawn
+        mode: "0755"
+
+    - name: Allow Faster-Whisper STT ({{ whisper_port }}/tcp) from LAN in firewalld
+      become: true
+      ansible.posix.firewalld:
+        rich_rule: "rule family='ipv4' source address='{{ whisper_lan_cidr }}' port port='{{ whisper_port }}' protocol='tcp' accept"
+        permanent: true
+        immediate: true
+        state: enabled
+
+    - name: Deploy and restart Faster-Whisper stack
+      ansible.builtin.include_tasks: tasks/restart_docker_stack.yml
+
+    - name: Wait for Faster-Whisper STT to listen on port {{ whisper_port }}
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: "{{ whisper_port }}"
+        timeout: 300
+
+    - name: Verify Faster-Whisper health endpoint
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ whisper_port }}/health"
+        return_content: true
+      register: whisper_health
+      retries: 10
+      delay: 5
+      until: whisper_health.status == 200

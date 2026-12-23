@@ -1,0 +1,28 @@
+services:
+  whisper:
+    build: .
+    image: faster-whisper-stt:local
+    container_name: whisper-stt
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    cpus: 4.0
+    mem_limit: 2048m
+    mem_reservation: 512m
+    environment:
+      - TZ=America/Los_Angeles
+      - HOST=0.0.0.0
+      - PORT=8081
+      - WHISPER_MODEL=small
+      - WHISPER_COMPUTE_TYPE=int8
+      - WHISPER_CPU_THREADS=4
+      - HF_HOME=/models
+    volumes:
+      - /home/shawn/docker/whisper/models:/models
+      - /etc/localtime:/etc/localtime:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
