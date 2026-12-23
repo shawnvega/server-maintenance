@@ -1,0 +1,40 @@
+---
+- name: Configure Bash Completion and Readline History Search
+  hosts: standard_servers:utility_servers
+  gather_facts: false
+
+  tasks:
+    - name: Ensure ansible remote_tmp exists as ssh user
+      ansible.builtin.file:
+        path: /tmp/.ansible
+        state: directory
+        mode: '0700'
+
+    - name: Ensure bash-completion package is installed
+      become: true
+      ansible.builtin.package:
+        name: bash-completion
+        state: present
+
+    - name: Deploy ~/.inputrc with Up/Down prefix history search
+      ansible.builtin.copy:
+        dest: /home/shawn/.inputrc
+        owner: shawn
+        mode: '0644'
+        content: |
+          $include /etc/inputrc
+          "\e[A": history-search-backward
+          "\e[B": history-search-forward
+
+    - name: Configure extended bash history in ~/.bashrc
+      ansible.builtin.blockinfile:
+        path: /home/shawn/.bashrc
+        create: true
+        owner: shawn
+        mode: '0644'
+        marker: "# {mark} ANSIBLE MANAGED HISTORY"
+        block: |
+          HISTCONTROL=ignoreboth
+          shopt -s histappend
+          HISTSIZE=10000
+          HISTFILESIZE=20000
