@@ -1,0 +1,117 @@
+---
+# Playbook: Format and automount 1TB SSD on 192.168.4.12 as Btrfs DUP under /srv/ssd
+# Usage: ./run.sh playbook setup_btrfs_12.yml [-K]
+
+- name: Configure Btrfs DUP SSD on 192.168.4.12
+  hosts: "{{ target_hosts | default('192.168.4.12') }}"
+  gather_facts: false
+  vars:
+    btrfs_ssd_device: "/dev/disk/by-id/ata-Samsung_SSD_980_PRO_with_Heatsink_1TB_S6WSNJ0T503538L"
+    btrfs_label: "ssd_dup"
+    btrfs_mount_point: "/srv/ssd"
+    btrfs_mount_opts: "defaults,compress=zstd:3,noatime,nofail,x-systemd.automount,x-systemd.device-timeout=5s"
+
+  tasks:
+    - name: Run privileged Btrfs DUP provisioning and automount configuration
+      become: true
+      block:
+        - name: Verify target SSD exists, is writable, and is not the root or boot disk
+          ansible.builtin.shell: |
+            set -euo pipefail
+            if [[ ! -e "{{ btrfs_ssd_device }}" ]]; then
+              echo "MISSING DEVICE: {{ btrfs_ssd_device }} is not present!"
+              exit 1
+            fi
+            REAL_DEV=$(readlink -f "{{ btrfs_ssd_device }}")
+            if [[ ! -b "$REAL_DEV" ]]; then
+              echo "NOT A BLOCK DEVICE: $REAL_DEV"
+              exit 1
+            fi
+            ROOT_SRC=$(findmnt -n -o SOURCE /)
+            BOOT_SRC=$(findmnt -n -o SOURCE /boot || true)
+            if [[ "$ROOT_SRC" == "$REAL_DEV"* || ( -n "$BOOT_SRC" && "$BOOT_SRC" == "$REAL_DEV"* ) ]]; then
+              echo "SAFETY HALT: System filesystem ($ROOT_SRC / $BOOT_SRC) is on $REAL_DEV!"
+              exit 1
+            fi
+            RO_VAL=$(cat "/sys/block/$(basename "$REAL_DEV")/ro")
+            if [[ "$RO_VAL" != "0" ]]; then
+              echo "READ-ONLY DEVICE: $REAL_DEV reports RO=$RO_VAL!"
+              exit 1
+            fi
+          args:
+            executable: /bin/bash
+          changed_when: false
+          tags: [preflight]
+
+        - name: Ensure btrfs-progs and parted are installed
+          ansible.builtin.apt:
+            name:
+              - btrfs-progs
+              - parted
+            state: present
+            update_cache: true
+          tags: [preflight]
+
+        - name: Check if Btrfs filesystem ({{ btrfs_label }}) already exists
+          ansible.builtin.command: "blkid -L {{ btrfs_label }}"
+          register: existing_btrfs_fs
+          failed_when: false
+          changed_when: false
+          tags: [format]
+
+        - name: Wipe existing partitions/signatures and format SSD as Btrfs DUP
+          ansible.builtin.shell: |
+            set -euo pipefail
+            REAL_DEV=$(readlink -f "{{ btrfs_ssd_device }}")
+            systemctl stop udisks2.service 2>/dev/null || true
+            for part in $(lsblk -ln -o NAME "$REAL_DEV" | tail -n +2 || true); do
+              umount -l "/dev/$part" 2>/dev/null || true
+              wipefs -a "/dev/$part" 2>/dev/null || true
+            done
+            umount -l "$REAL_DEV" 2>/dev/null || true
+            wipefs -a "$REAL_DEV"
+            partprobe "$REAL_DEV" 2>/dev/null || true
+            udevadm settle
+            mkfs.btrfs -f -L "{{ btrfs_label }}" -d dup -m dup "{{ btrfs_ssd_device }}"
+            udevadm settle
+          args:
+            executable: /bin/bash
+          when: existing_btrfs_fs.rc != 0
+          tags: [format]
+
+        - name: Retrieve UUID of Btrfs filesystem ({{ btrfs_label }})
+          ansible.builtin.command: "blkid -s UUID -o value {{ btrfs_ssd_device }}"
+          register: btrfs_uuid_out
+          changed_when: false
+          tags: [mount]
+
+        - name: Ensure mountpoint directory {{ btrfs_mount_point }} exists
+          ansible.builtin.file:
+            path: "{{ btrfs_mount_point }}"
+            state: directory
+            owner: root
+            group: root
+            mode: "0755"
+          tags: [mount]
+
+        - name: Configure non-blocking Btrfs automount in /etc/fstab
+          ansible.posix.mount:
+            path: "{{ btrfs_mount_point }}"
+            src: "UUID={{ btrfs_uuid_out.stdout | trim }}"
+            fstype: btrfs
+            opts: "{{ btrfs_mount_opts }}"
+            dump: "0"
+            passno: "0"
+            state: present
+          register: fstab_mount_cfg
+          tags: [mount]
+
+        - name: Reload systemd units and activate automount
+          ansible.builtin.shell: |
+            set -euo pipefail
+            systemctl daemon-reload
+            systemctl restart srv-ssd.automount
+            ls -d "{{ btrfs_mount_point }}" >/dev/null
+          args:
+            executable: /bin/bash
+          tags: [mount]
