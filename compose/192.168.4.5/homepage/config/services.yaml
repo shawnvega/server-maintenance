@@ -54,6 +54,10 @@
         icon: hermes.png
         href: http://192.168.4.19:9119
         description: Agent Gateway API (Fedora)
+    - Hermes (HTTPS):
+        icon: hermes.png
+        href: https://hermes.vvvega.com/
+        description: Hermes Desktop Webapp via Caddy (Tailscale & LAN)
     - OpenClaw Gateway (UTM):
         icon: openclaw.png
         href: http://192.168.64.6:18789
